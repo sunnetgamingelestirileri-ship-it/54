@@ -1,0 +1,29 @@
+name: Build PKG
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: ghcr.io/altps3/ps3dev:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Derle
+        shell: bash
+        run: |
+          export PS3DEV=${PS3DEV:-/usr/local/ps3dev}
+          export PSL1GHT=${PSL1GHT:-$PS3DEV}
+          export PATH=$PATH:$PS3DEV/bin:$PS3DEV/ppu/bin:$PS3DEV/spu/bin
+          echo "PS3DEV=$PS3DEV PSL1GHT=$PSL1GHT"
+          ls $PS3DEV/bin || true
+          make pkg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hababam-pkg
+          path: |
+            hababam.pkg
+            HABA00001
